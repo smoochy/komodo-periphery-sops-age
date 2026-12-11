@@ -6,10 +6,10 @@ tags: ["docker", "hub", "container", "mirror", "synchronization"]
 sources:
   - id: openwiki-source-ef9220e7890ed77ce753b739
     resource: repo://.github/workflows/sync_dockerhub_description.yml
-generated: { by: "openwiki/0.7.2", at: "2026-10-30T11:15:48.645Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-30T11:15:48.645Z
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 ---
 # Docker Hub Integration
 
@@ -26,6 +26,8 @@ verified:
 
 This page documents the Docker Hub mirror integration and repository description synchronization for the **komodo-periphery-sops-age** image. The Docker Hub description is kept in sync with `README.dockerhub.md`, which serves as the source of truth for the Docker Hub repository description.
 
+Image publishing (tags, multi-arch builds) is handled by the separate build workflow (`.github/workflows/build.yml`). The Docker Hub integration covered here is specifically about keeping the **repository description** on Docker Hub synchronized with `README.dockerhub.md`.
+
 ## Sync Workflow
 
 The description synchronization is handled by the GitHub Actions workflow `.github/workflows/sync_dockerhub_description.yml`.
@@ -37,11 +39,14 @@ The description synchronization is handled by the GitHub Actions workflow `.gith
 
 ### How It Works
 
-1. The workflow checks for `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets.
-2. If secrets are present, it uses the `peter-evans/dockerhub-description@v5` action to update the Docker Hub repository description.
-3. The `short-description` field is set to: `"Komodo Periphery image with SOPS and age, rebuilt on upstream changes"`.
-4. The `readme-filepath` is set to `./README.dockerhub.md`, meaning only the Docker Hub-specific README is used as the source.
-5. `enable-url-completion` is enabled for improved Docker Hub URL handling.
+1. The workflow checks out the repository.
+2. A "Check Docker Hub secrets" step evaluates whether `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` are both present.
+3. If secrets are present, it uses the `peter-evans/dockerhub-description@v5` action to update the Docker Hub repository description:
+   - `short-description`: `"Komodo Periphery image with SOPS and age, rebuilt on upstream changes"`
+   - `readme-filepath`: `./README.dockerhub.md`
+   - `enable-url-completion`: `true`
+   - `repository`: `DOCKERHUB_REPOSITORY` variable if set, otherwise `${DOCKERHUB_USERNAME}/${REPOSITORY_NAME}`
+4. A summary step always writes a result: success message with the repository name, or a skip note when secrets are missing.
 
 ### Required Secrets
 
@@ -60,31 +65,31 @@ The description synchronization is handled by the GitHub Actions workflow `.gith
 
 - The description update step is skipped.
 - The workflow summary notes: "Set `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets to enable it".
-- The description remains unchanged.
-- The workflow triggers on `push` to `main` when `README.md`, `README.dockerhub.md`, or the workflow file itself changes. Any of these changes will trigger a sync.
+- The Docker Hub description remains unchanged.
 
 ## Registry Paths
 
 - **Docker Hub mirror**: `smoochy84/komodo-periphery-sops-age`
-- The image is also published to GitHub Container Registry (GHCR) at `ghcr.io/moghtech/komodo-periphery`.
-- The build workflow (`.github/workflows/build.yml`) mirrors three tags (major, minor, patch) from GHCR to Docker Hub when Docker Hub credentials are configured.
+- **GHCR canonical**: `ghcr.io/smoochy/komodo-periphery-sops-age`
 
-## Relationship to Other Workflows
+The build workflow (`.github/workflows/build.yml`) builds and pushes multi-arch images to GHCR, and when Docker Hub credentials are configured, mirrors three tags (major, minor, patch) from GHCR to Docker Hub using `crane copy`.
+
+## Relationship to Build Workflow
 
 | Workflow | Relationship |
 |----------|-------------|
-| `.github/workflows/build.yml` | Builds and pushes images to GHCR and optionally mirrors to Docker Hub. Description sync is separate from image builds. |
-| `.github/workflows/openwiki-update.yaml` | Automated documentation refresh via OpenWiki; unrelated to Docker Hub description. |
-| `.github/workflows/sync_dockerhub_description.yml` | **This workflow** — syncs `README.dockerhub.md` to Docker Hub repository description. |
+| `.github/workflows/build.yml` | Builds and pushes images to GHCR and optionally mirrors image tags to Docker Hub. Description sync is separate from image builds — it updates only the repository description, not image tags or labels. |
+| `.github/workflows/sync_dockerhub_description.yml` | **This workflow** — syncs `README.dockerhub.md` to the Docker Hub repository description. |
 
 ## README.dockerhub.md — Source of Truth
 
-The `README.dockerhub.md` file (located at the repository root) is the source of truth for the Docker Hub repository description. It should contain Docker Hub-appropriate formatting and information. The sync workflow reads this file and uses its contents to update the Docker Hub repository description.
+The `README.dockerhub.md` file (located at the repository root) is the source of truth for the Docker Hub repository description. The sync workflow reads this file and uses its contents to update the Docker Hub repository description.
 
-The `README.dockerhub.md` should not be confused with the main `README.md`; the sync workflow specifically targets `README.dockerhub.md` for Docker Hub-specific formatting.
+The `README.dockerhub.md` should not be confused with the main `README.md`; the sync workflow specifically targets `README.dockerhub.md` for Docker Hub-specific formatting. Changes to `README.md` also trigger the sync (because it is a listed trigger path), but the content pushed to Docker Hub comes from `README.dockerhub.md`.
 
 ## Operational Notes
 
 - The description sync is **independent of image builds** — it only updates the description, not image tags or labels.
-- The workflow triggers on `push` to `main` when `README.md`, `README.dockerhub.md`, or the workflow file itself changes. Any of these changes will trigger a sync.
+- The workflow runs on `ubuntu-latest` with `contents: read` permissions; Docker Hub authentication is via repository secrets only.
 - The sync only runs when Docker Hub secrets are configured; without them, the step is gracefully skipped.
+- Documentation-only changes to `README.md`, `README.dockerhub.md`, or the workflow file trigger a description sync but do **not** trigger an image build (the build workflow filters on `Dockerfile*`, `.dockerignore`, and its own workflow file).

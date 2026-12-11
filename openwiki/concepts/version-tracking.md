@@ -6,10 +6,10 @@ tags: [version-tracking, change-detection, ci-cd, build, sops, age]
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
-generated: { by: "openwiki/0.7.2", at: "2026-10-30T11:15:48.645Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-30T11:15:48.645Z
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 ---
 
 # Version Tracking & Change Detection
@@ -73,10 +73,11 @@ else
   echo "do_build=false"
   reasons+=("No upstream changes detected (base/SOPS/age unchanged)")
 fi
+```
 
-## Change Detection Implementation (build.yml lines 131-155)
+## Change Detection Implementation (build.yml `decide` step)
 
-The `decide` step performs the following comparisons:
+The `decide` step (build.yml line 122) performs the following comparisons:
 
 1. **Base image digest check:**
    ```bash
@@ -100,7 +101,23 @@ The `decide` step performs the following comparisons:
      CHANGED=true
      reasons+=("age updated: ${CURRENT_AGE_VERSION:-(none)} -> ${AGE_VERSION} ([release notes](${AGE_RELEASE_URL}))")
    fi
- ```
+   ```
+
+### Line references (build.yml)
+
+| Item | Line(s) |
+|------|---------|
+| `decide` step entrypoint | L122 |
+| `BASE_DIGEST` resolved via `crane digest` | L144 |
+| `SOPS_TAG` / `AGE_TAG` resolved via GitHub API | L192-L193 |
+| `SOPS_VERSION` / `AGE_VERSION` (strip `v`) | L195-L196 |
+| `CURRENT_BASE_DIGEST`, `CURRENT_BASE_VERSION`, `CURRENT_SOPS_VERSION`, `CURRENT_AGE_VERSION` read from published image OCI labels | L217-L220 |
+| `FORCED` conditions (workflow_dispatch / pull_request / push) | L229-L237 |
+| Push workflow-only-change note | L269 |
+| Base digest comparison | L277-L280 |
+| SOPS version comparison | L281-L282 |
+| age version comparison | L286-L287 |
+| Final `do_build` decision | L290-L293 |
 
 ## Relationships
 
@@ -113,27 +130,27 @@ The `decide` step performs the following comparisons:
 
 - **Claim: change-detection-base-digest**  
   Statement: A rebuild is triggered when the current base image digest (CURRENT_BASE_DIGEST) differs from the newly resolved base image digest (BASE_DIGEST), or when CURRENT_BASE_DIGEST is empty (no prior published image exists).  
-  Evidence: `repo://.github/workflows/build.yml#L138`, `repo://.github/workflows/build.yml#L126`
+  Evidence: `repo://.github/workflows/build.yml#L144`, `repo://.github/workflows/build.yml#L217-L218`, `repo://.github/workflows/build.yml#L277-L280`
 
 - **Claim: change-detection-sops-version**  
   Statement: A rebuild is triggered when the current SOPS version (CURRENT_SOPS_VERSION) differs from the newly resolved SOPS version (SOPS_VERSION).  
-  Evidence: `repo://.github/workflows/build.yml#L144`, `repo://.github/workflows/build.yml#L116`
+  Evidence: `repo://.github/workflows/build.yml#L192-L196`, `repo://.github/workflows/build.yml#L219`, `repo://.github/workflows/build.yml#L281-L282`
 
 - **Claim: change-detection-age-version**  
   Statement: A rebuild is triggered when the current age version (CURRENT_AGE_VERSION) differs from the newly resolved age version (AGE_VERSION).  
-  Evidence: `repo://.github/workflows/build.yml#L151`, `repo://.github/workflows/build.yml#L112`
+  Evidence: `repo://.github/workflows/build.yml#L192-L196`, `repo://.github/workflows/build.yml#L220`, `repo://.github/workflows/build.yml#L286-L287`
 
 - **Claim: forced-build-decision**  
   Statement: The final build decision follows: if FORCED is "true" OR CHANGED is "true", then do_build="true"; otherwise do_build="false" with a reason noting no upstream changes detected.  
-  Evidence: `repo://.github/workflows/build.yml#L173-178`
+  Evidence: `repo://.github/workflows/build.yml#L290-L293`
 
 - **Claim: forced-build-conditions**  
   Statement: The FORCED variable is set to "true" for workflow_dispatch with inputs.force="true", for pull_request when image_inputs_changed or workflow_changed is true, and for push when image_inputs_changed is true.  
-  Evidence: `repo://.github/workflows/build.yml#L162-166`
+  Evidence: `repo://.github/workflows/build.yml#L229-L237`
 
 - **Claim: change-detection-push-no-force**  
   Statement: On push events, a workflow-only change (workflow_changed == true but image_inputs_changed == false) does not force a build unless upstream changes (base/SOPS/age) are also detected.  
-  Evidence: `repo://.github/workflows/build.yml#L168`
+  Evidence: `repo://.github/workflows/build.yml#L261-L271`
 
 - **Claim: version-comparison-base**  
   Statement: The current base image digest (CURRENT_BASE_DIGEST) is read from OCI label org.opencontainers.image.base.digest of the previously published image, and compared against the freshly resolved BASE_DIGEST to determine upstream changes.  
@@ -141,4 +158,4 @@ The `decide` step performs the following comparisons:
 
 - **Claim: version-comparison-sops-age**  
   Statement: The current SOPS and age versions are read from their respective OCI labels (org.opencontainers.image.sops.version and org.opencontainers.image.age.version) of the previously published image.  
-  Evidence: `repo://.github/workflows/build.yml#L128-129`
+  Evidence: `repo://.github/workflows/build.yml#L219-L220`

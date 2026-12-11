@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7d40c1bc124737c91b203092a8acbc01b0a8555471d2155e4c5442180332b208",
+  "pageVersion": "sha256:46520d7d8f32af9f12e8638fb0f6f20d15158637e3610cd9a2eef627d48c6cb5",
   "claims": [
     {
       "id": "claim_94e988c0aeeb40b2856abfba6e8ecbc1",
@@ -53,10 +53,70 @@
           "version": "repo-lines-v1:sha256:f34109e800aafc42b251257a107b9249d75ef3ab1cede05f66e5859be8588647:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZhMjg4OGUwNmI4Nzc2NTdiOGJkOGI4MGM2NjNiN2UyM2QxYWIyZGQ2ZWQyMGQ2ZTE1OGY2MTEwZmJmNjU0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRlODlmYjgxZGI2NjU1MDE5NDg0NTQ4YmI3YWUzNjhjMzE5NjM1MGExMDY2YzQ3ZTg0ZTI3ZmM4OGI1Njc0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y4MTY3NWQxMzE1MmRjMmFjMTI0MWE5NTljN2NjMmZmMjU4NjEyYjhmNmYxYTM0YjNjNTVjOThiYzMxZWZmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFjMGYwMTJhYWVmZDI3OTYxM2ZhMjkyNWRkNTdiNjdjMDc5MTE0MjMyYTZhOGY0ZjNhNmY4ZjQxMjA4MWU1YSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_9356cdc4e1aa4a8881f3f9f3b9b61c5e",
+      "statement": "The OCI label strategy splits responsibility between the Dockerfile and the build workflow: Dockerfile LABEL instructions set org.opencontainers.image.base.name, base.version, base.digest, sops.version, and age.version from build args, while the workflow additionally sets org.opencontainers.image.version, base.tag, and image.description via docker/build-push-action.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L350-L365",
+          "version": "repo-lines-v1:sha256:a6ded025cfd4af8cd9e2d171bce7600b27da3126c37960b81f4a224e3e4c5d30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YzIyNGY3ZjM0ZDMyYzNjMmNjNmE1MjQzMDJhYzU2MThmN2JjZTQwZTc1MTljM2JmMjAyOGEzYzY0Y2E4N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NGVkY2M3MDk4Mjk0MzAwNmQ3N2EzZDk1N2JkZmY5ZWIxYzFkYzU3ODFkYTY3MWVmZmU1ZjRiYmI3MmM5NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZGNhMWYzMzI0ZGE1MGEzNzY5NGEyNmQzNGQ2NmVhOGFlM2ZlYjYzOWFjZTk4YTYyNDZkNDYzNTZhOWQ3N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YjMzZDFhZTU1YjM1ZWU5MGNiZDAzYzM5MmQ2MWQ5ZTAyMGI5NzFiNzUzOGYzNzQxMTM2ZTIxZjc0M2Y3MjMifQ"
+        },
+        {
+          "resource": "repo://Dockerfile#L41-L49",
+          "version": "repo-lines-v1:sha256:a7cd2db2a2925f348678736ae9a60e285cf2d2dce62427215d0da7a238f3c2b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZiNDQyMjhlYzkwNGUyY2MzMTkyYTE5ODgyOWFlOWE0MzQ4MjQ5Nzc4Mzk0M2FkNGQwMjNjOGYxZGI3ZjZmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmMzgzYTc2YzdmZTgwZGJhOTI3MWNiYzg2Y2Y1YWU5OWRkZDRmZjBkMTljNDFhOWI5NWFhMmRjMmM1YmJlNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmFhNjhhYmQwMjIwZWVhOTQ4Yzk4MTZjODUwOTdjMDkyZjg4NmNlMzQwMzE4YjM4ZTBjODI5ZmVlOWE0ZjdhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6200598f94f14ed2bd1e131422b8b552",
+      "statement": "Build-time version selection is owned by the workflow, not the Dockerfile: the workflow resolves the base image digest via crane, matches it to a periphery x.y.z tag, fetches the latest SOPS and age release tags from the GitHub API, and passes SOPS_VERSION, AGE_VERSION, BASE_DIGEST, and BASE_VERSION as Docker build args.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L140-L180",
+          "version": "repo-lines-v1:sha256:598cfec74aee22600cffbdd7e4fed5fa5f97860b91c4c16bc87dcfe815efc70e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiYjNkZjhlN2JjN2QxNWFlNWFiYWI3NmFmMjVmNjAzOTk4NTZjMmM0Mzc1NWQxYzc1NDYzZjU2OTI3MWQyMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNThhNGNlNmM4MzAxNDMwZTk4YTdkYjgyYzZlYzQ3YzFlZDRiZWI0YjY0NzYwYjczNTg2ZDEyMmE2MjVkOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNmJlODQ2YWE2YjQ4MmRjZDRiMjkzOWE0OTFhYjZhZDU0YTM3YzI2YTBkNzhlMzExZWNhNjcyOWEwNWEwZDEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/build.yml#L360-L370",
+          "version": "repo-lines-v1:sha256:d01d5d7d90b8efa895553762e7938153b4fb87ec2b180db793e836df2dfc45c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkZTA2YWQ5MWU1YzViNWM4NjlmYWJmNjBlNTI1ZDNjZDA5ZjZhZTEzODM3OGZjODZmOGE5NzhkN2ExMzQ3MTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZGQ2NDNhN2YxN2JkM2IwY2U1YzU0OTQ5ZDcxZjk1YTkwZWVkODgyMjQyNzNkNGIwNjZjOTVkZjQ2MzIxMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNTY0NjAyMWIzOWUwYzQwMTI0M2I0M2NjMDZjNWJkMWM1YzljZjdkODg5YzY0NzdjZDQ1OTdlN2I2YmE3ZjcifQ"
+        },
+        {
+          "resource": "repo://Dockerfile#L13-L17",
+          "version": "repo-lines-v1:sha256:ad20bdefea42a14c9cb3c038e7557426819eda4562c6eeff19fef593394dc06c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTkwOWQ3MTRlYmRlYjQyN2VkZmI5NTM2YjkzM2M4NzM3ZDA0ZGJjZTg4ZTM0NzM2ODdjYzJmNzFlYzhlNzQ5YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JmM2UzMmY0MThiMzVhOTQzOTg4ZDBkYTM3MGUzMTExNTcwNTVhMDFiMTUxMjU0OTA4ZmY3NmYzOTQzNjcwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjAzOWM2NTRjMDFmMGZmMTMzMzA5OGU3Yjk2MDY2OTM4OGE5ZDRlZDk2ZDc3M2Q2NzNhNjk0Mzc5ZThiMWRmOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGMxODg3NmU4NWMzMzg4MTg3YjQ2M2JkNjNhZTdiOWJiZjRlYmM5NTc1Yzk0ZjAyY2IyOWRhODNiNDBmODJkZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_9b2fed22c9924ab8abe35dc057b277ff",
+      "statement": "Multi-architecture support covers linux/amd64 and linux/arm64: build.yml declares platforms linux/amd64,linux/arm64 and the Dockerfile maps TARGETARCH via a case statement (amd64/arm64) for both SOPS and age binaries, failing the build on unsupported architectures.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L343-L343",
+          "version": "repo-lines-v1:sha256:f1e8f117e789696bbd0a1e00fe408c3e3d28ff7da8f04f4b01e8402beb801578:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjFlOGYxMTdlNzg5Njk2YmJkMGExZTAwZmU0MDhjM2UzZDI4ZmY3ZGE4ZjA0ZjRiMDFlODQwMmJlYjgwMTU3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjFlOGYxMTdlNzg5Njk2YmJkMGExZTAwZmU0MDhjM2UzZDI4ZmY3ZGE4ZjA0ZjRiMDFlODQwMmJlYjgwMTU3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U0ZjQ4NTU1MDljYjhmMTA4ZTg0M2I4YjU5MmRkYjVhZjlhMGQ1ZTg4Y2JlMGU4MTZjYjkzMzZkYWU1MDhlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjczZmZmOTA2ZWU5Y2M2MzY0YTBhZGJjNDFjMWMyOTZiOTBmNmQ4NDI5ZWNlYzYyYjNlYmM3ZDUyZDQyNTY2MSJ9"
+        },
+        {
+          "resource": "repo://Dockerfile#L21-L24",
+          "version": "repo-lines-v1:sha256:8688ddfa0b9c2d57a3dac528e762de6bb4861e3ff6c8aa67f8642e3c132c7892:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTViZTliMGQyMmY5ZGQzYWRhNTNmMGFhZTEwNzg5MWM4NTUxZmMzZmMxOWJlZmY3NjA1ZDc2MGQyNDlkNjE4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI5YTlkMTBkOTRhZjQyNzE4MDNhZTNjNzA2YTg4MmEzOWJhMDcwYjg3MmYxNzhkMGI1MzYxY2NiMjI4ZGE1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGMxODg3NmU4NWMzMzg4MTg3YjQ2M2JkNjNhZTdiOWJiZjRlYmM5NTc1Yzk0ZjAyY2IyOWRhODNiNDBmODJkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg0NDE2MjMzZDBkN2RhZjdmYjAzMzhjNGRmZjMyMzY4MmEyNDJiMjNhNDQ1OWE2NDJlMDc5NzJmNDQ0ZmRjOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8c19550dda5b476a8b1c9c965518a2d7",
+      "statement": "The built image is published to ghcr.io/smoochy/komodo-periphery-sops-age and mirrored to docker.io/smoochy84/komodo-periphery-sops-age via crane copy for each release tag (major, minor, patch).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L110-L125",
+          "version": "repo-lines-v1:sha256:e71776ed2afbdf1bcab4eec995abba73432efa262d48ed0b927187402c765a0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyYTc1MGFjYTM2Y2E2ZTk3NGZiNmQ0ZjZjMTIyYjg1NGQ5ZjkwYzIxNTM4ZjMzNTA1MDg2MDExNDM5YTQ5NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNWUwMjU2N2FlM2U4MTBjM2NjMTUyZGYwYjJkZDEyOWQzMzU3YzQ2Y2YzZDFiZjYxY2M0NGM5ZGZhMzliMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzNhNjFjMTg2YTNkNzdhNjg1NzczY2U0MGY3MDY3NWUyODA1ZTI3OTJmZDAxM2VmYTk5ZDRkOGFhNDI4ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZjQzZjA2NDUyZTRhZDM0NTgxNjQ3MzY5MDZmNTc3ZjBjYWVlYjgyMWE5ZGZkNmM5MzQ5MDM0YWE2M2UwMmMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/build.yml#L380-L395",
+          "version": "repo-lines-v1:sha256:581dc61e6a4efde7977f5e7ba42631e60d5f987fc43bcd1179caa9b45af64cf7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZThiODJlMzgwNWEzYTE4MDAzZjJmZTQ1ZDRmNWRiYjQ3YWZkZThjMmRkZjU1OWNlZDJiNGZkYzRmNDA2MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjMWVkMmEyMjQ2NzcxNmYxOGE4ZDUzNzU2NGM1OTczYzM2OTcwM2MxMzgzOWZjM2I2NjJkMzc3MDIxZTM2YzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4Yjk4Y2NmMDUxYzAyM2FkMWJhZWNlMjJjNWE0YjE5NmY2ZWY5MzFmYzBiYjU2N2ZjYzU4MzhhZjk5N2JiYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmZWQwYjYwODE5MjljMTgyNTE1ZWY1ODVkM2FlNDliNzhmZmE2ODlmNGMwNzA1NDI5NmI1MDk1NjA3ZTRkMjkifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-10-30T11:15:48.645Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-11T21:49:24.795Z"
   }
 }

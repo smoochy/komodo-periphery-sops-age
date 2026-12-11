@@ -1,17 +1,17 @@
 ---
 type: Architecture
 title: Architecture Overview
-description: High-level architecture of the komodo-periphery-sops-age Docker image, including base image dependency, tool installation flow, and multi-arch support.
-tags: [architecture, docker, komodo, sops, age]
+description: High-level architecture of the komodo-periphery-sops-age Docker image, covering base image dependency, SOPS and age installation flow, multi-arch build support, OCI label strategy, and build-time version selection driven by GitHub Actions.
+tags: [architecture, docker, komodo, sops, age, oci-labels]
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
-generated: { by: "openwiki/0.5.0", at: "2026-09-04T09:25:18.613Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-30T11:15:48.645Z
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 ---
 
 # Architecture Overview
@@ -51,6 +51,8 @@ The Dockerfile installs two independent toolchains:
    - Tarball contains: `age` and `age-keygen`
    - Both installed to `/usr/local/bin/`
 
+Package dependencies (`ca-certificates`, `curl`, `tar`) are installed via `apk` (Alpine) or `apt-get` (Debian/Ubuntu) depending on what the base image provides.
+
 ### Multi-Architecture Support
 - **Platforms:** `linux/amd64`, `linux/arm64`
 - **Architecture Mapping:**
@@ -58,22 +60,25 @@ The Dockerfile installs two independent toolchains:
   - `arm64` → SOPS: `arm64`, age: `arm64`
 - **Buildx** handles cross-compilation via QEMU
 - Single manifest list published per tag
+- The Dockerfile uses `ARG TARGETARCH` with a `case` statement to select the correct binary variant for each platform; unsupported architectures fail the build.
 
 ### OCI Label Strategy
-The image exposes version metadata via standard OCI labels:
+The image exposes version metadata via standard OCI labels. Labels come from two sources: the Dockerfile `LABEL` instructions and additional labels supplied by the build workflow via `docker/build-push-action`.
 
 | Label | Source | Purpose |
 |-------|--------|---------|
-| `org.opencontainers.image.version` | Periphery tag (x.y.z) | Image version |
-| `org.opencontainers.image.base.name` | Constant | Base image reference |
-| `org.opencontainers.image.base.tag` | Workflow-selected | Base image tag (x.y.z) |
-| `org.opencontainers.image.base.digest` | Resolved at build time | Base image digest |
-| `org.opencontainers.image.base.version` | Periphery tag | Base image version |
-| `org.opencontainers.image.sops.version` | Workflow-selected | SOPS version |
-| `org.opencontainers.image.age.version` | Workflow-selected | age version |
-| `org.opencontainers.image.description` | Constant | Human-readable description |
+| `org.opencontainers.image.version` | Build workflow | Image version (periphery tag x.y.z) |
+| `org.opencontainers.image.base.name` | Dockerfile / workflow | Base image reference |
+| `org.opencontainers.image.base.tag` | Build workflow | Base image tag (x.y.z) |
+| `org.opencontainers.image.base.digest` | Build workflow | Resolved base image digest |
+| `org.opencontainers.image.base.version` | Dockerfile / workflow | Base image version |
+| `org.opencontainers.image.sops.version` | Dockerfile / workflow | SOPS version |
+| `org.opencontainers.image.age.version` | Dockerfile / workflow | age version |
+| `org.opencontainers.image.description` | Build workflow | Human-readable description |
 
-## Build-Time Version Selection
+Dockerfile `LABEL` instructions set `base.name`, `base.version`, `base.digest`, `sops.version`, and `age.version` from build args. The workflow additionally sets `org.opencontainers.image.version`, `base.tag`, and `description` via the `labels` parameter of `docker/build-push-action`.
+
+### Build-Time Version Selection
 
 **Critical:** The Dockerfile does **not** decide versions. The workflow (`.github/workflows/build.yml`) selects versions and passes them as build args:
 
@@ -82,32 +87,32 @@ The image exposes version metadata via standard OCI labels:
 - `BASE_DIGEST` - Current digest of `ghcr.io/moghtech/komodo-periphery:2`
 - `BASE_VERSION` - Resolved `x.y.z` tag for that digest
 
+The workflow resolves the base image digest with `crane digest`, matches it to a periphery `x.y.z` tag, fetches the latest SOPS and age release tags from the GitHub API, then compares against labels on the currently published image to decide whether a rebuild is needed.
+
 This separation allows the workflow to implement change detection and skip builds when versions haven't changed.
 
-## Runtime Verification
+### Runtime Verification
 
-The Dockerfile includes a verification step (line 42-43):
+The Dockerfile's installation `RUN` step ends with version checks:
 ```dockerfile
 sops --version --check-for-updates
 age --version
 ```
 
-This ensures binaries are executable and reports versions at build time.
+These run inside the same `RUN` block that downloads and installs the binaries (not on separate lines after `LABEL`), ensuring the binaries are executable and reporting versions at build time.
 
 ## Relationships
 
 - **Depends on** → [Build System](build-system.md) for version selection and publish logic
 - **Implemented by** → [Dockerfile](dockerfile.md) for image construction
-<!-- openwiki: broken internal link [reference/image-metadata.md] file "reference/image-metadata.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Exposes** → [Image Metadata](reference/image-metadata.md) for tag/label details
-<!-- openwiki: broken internal link [usage/overview.md] file "usage/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Consumed by** → [Usage](usage/overview.md) for pull/run examples
+- **Exposes** → [Image Metadata](../reference/image-metadata.md) for tag/label details
+- **Consumed by** → [Usage](../usage/overview.md) for pull/run examples
 
 ## Change Guidance
 
 | Change | Where to Start |
 |--------|----------------|
-| Modify base image channel | `.github/workflows/build.yml` line 137 (`BASE` constant) |
-| Add/remove installed tools | `Dockerfile` RUN steps (lines 23-43) |
-| Change supported architectures | `.github/workflows/build.yml` line 343 (`platforms`) and Dockerfile arch mapping |
-| Modify OCI labels | `.github/workflows/build.yml` lines 346-355 (labels section) |
+| Modify base image channel | `.github/workflows/build.yml` (`BASE` constant in the decide step) |
+| Add/remove installed tools | `Dockerfile` RUN steps |
+| Change supported architectures | `.github/workflows/build.yml` (`platforms: linux/amd64,linux/arm64`) and Dockerfile `TARGETARCH` case statement |
+| Modify OCI labels | `.github/workflows/build.yml` (`labels` section of build-push-action) and Dockerfile `LABEL` instructions |
