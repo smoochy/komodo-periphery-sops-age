@@ -7,7 +7,10 @@ tags: [reference, tags, labels, oci, versioning]
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
-generated: { by: "openwiki/0.5.0", at: "2026-09-04T09:25:18.613Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 ---
 
 # Image Metadata & Tags
@@ -183,11 +186,7 @@ docker run --rm ghcr.io/smoochy/komodo-periphery-sops-age:2 age --version
 
 ## Relationships
 
-<!-- openwiki: broken internal link [architecture/build-system.md] file "architecture/build-system.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Produced by** → [Build System](architecture/build-system.md) (workflow metadata step)
-<!-- openwiki: broken internal link [architecture/dockerfile.md] file "architecture/dockerfile.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Applied in** → [Dockerfile](architecture/dockerfile.md) (base labels) + workflow (version labels)
-<!-- openwiki: broken internal link [usage/overview.md] file "usage/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-<!-- openwiki: broken internal link [operations/overview.md] file "operations/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Consumed by** → [Usage](usage/overview.md) (verification), [Operations](operations/overview.md) (debugging)
+- **Produced by** → [Build System](../architecture/build-system.md) (workflow metadata step)
+- **Applied in** → [Dockerfile](../architecture/dockerfile.md) (base labels) + workflow (version labels)
+- **Consumed by** → [Usage](../usage/overview.md) (verification)
 - **Correlates to** → Base image `ghcr.io/moghtech/komodo-periphery:2` tags and digests

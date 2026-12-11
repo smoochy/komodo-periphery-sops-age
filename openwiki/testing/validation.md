@@ -6,7 +6,10 @@ tags: [change-detection, build-validation, ci-cd, version-tracking]
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
-generated: { by: "openwiki/0.7.2", at: "2026-10-16T09:35:55.432Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 ---
 
 # Change Detection Validation
@@ -85,58 +88,16 @@ fi
 
 - **Claim: change-detection-1**
   Statement: Change detection compares published OCI labels against newly resolved versions to determine if a rebuild is necessary
-  Evidence: `repo://.github/workflows/build.yml#L138-L144`
+  Evidence: `repo://.github/workflows/build.yml#L277-L287`
 
 - **Claim: change-detection-2**
   Statement: Manual dispatch with force=true bypasses all change detection and forces a build regardless of upstream changes
-  Evidence: `repo://.github/workflows/build.yml#L58`
+  Evidence: `repo://.github/workflows/build.yml#L229-L236`
 
 - **Claim: change-detection-3**
   Statement: Path filtering ensures that documentation-only changes (e.g., README.md) do not trigger builds
-  Evidence: `repo://.github/workflows/build.yml#L52`
+  Evidence: `repo://.github/workflows/build.yml#L4-L16`
 
 - **Claim: change-detection-4**
   Statement: do_build=true if and only if the build was forced OR upstream changes (base/SOPS/age) were detected
-  Evidence: `repo://.github/workflows/build.yml#L92`
-```
-
-## Change Detection Implementation
-
-The `decide` step in the build workflow performs the following comparisons:
-
-1. **Base image digest check:**
-   ```bash
-   if [ -z "$CURRENT_BASE_DIGEST" ] || [ "$CURRENT_BASE_DIGEST" != "$BASE_DIGEST" ]; then
-     CHANGED=true
-     reasons+=("komodo-periphery base changed: ${CURRENT_BASE_DIGEST:-(none)} -> ${BASE_DIGEST}")
-   fi
-   ```
-
-2. **SOPS version check:**
-   ```bash
-   if [ "$CURRENT_SOPS_VERSION" != "$SOPS_VERSION" ]; then
-     CHANGED=true
-     reasons+=("SOPS updated: ${CURRENT_SOPS_VERSION:-(none)} -> ${SOPS_VERSION} ([release notes](${SOPS_RELEASE_URL}))")
-   fi
-   ```
-
-3. **age version check:**
-   ```bash
-   if [ "$CURRENT_AGE_VERSION" != "$AGE_VERSION" ]; then
-     CHANGED=true
-     reasons+=("age updated: ${CURRENT_AGE_VERSION:-(none)} -> ${AGE_VERSION} ([release notes](${RELEASE_URL}))")
-   fi
-   ```
-
-## Path Filtering
-
-The workflow uses `paths` filtering to prevent documentation-only changes from triggering builds. The `paths` filter ensures only changes to the Dockerfile, `.dockerignore`, or the workflow itself cause a build. This applies to both `push` and `pull_request` triggers.
-
-## Summary of Build Triggers
-
-| Trigger Type | Condition for `do_build=true` |
-|--------------|-------------------------------|
-| `push` to `main` | `image_inputs_changed == true` OR upstream (base/SOPS/age) changed |
-| `pull_request` to `main` | `image_inputs_changed == true` OR `workflow_changed == true` OR upstream changed |
-| `schedule` (daily) | Upstream (base/SOPS/age) changed |
-| `workflow_dispatch` | `force == "true"` OR upstream changed |
+  Evidence: `repo://.github/workflows/build.yml#L296-L301`

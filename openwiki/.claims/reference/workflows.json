@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2aaaa9feca3d185bfc6abb319b04f966ba5ccd3b5263e2e6389a34e25cda6b16",
+  "pageVersion": "sha256:eb58b546dfc75ef70a38502ddf58d4f094d2a14fae2e3493ea629be005e4b10a",
   "claims": [
     {
       "id": "claim_ac2489f382d8413b902dff4740b62022",
@@ -106,7 +106,7 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/openwiki-update.yaml#L99-L110",
-          "version": "repo-lines-v1:sha256:3b28c00b4e9cdf34f4f5746fbc9d0ad254fe52ef2cf3e9782a9663b7513964a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxY2ZmNGFkMzNiYTkxYjE0OGUxYjFiODI5MGI4ZmZmMjdiMjAzZmFiZmVlNTg3MDI4MmRlMzY3MzgzYjFiZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxOTEzNzMyNTgyYzNlNjAzNTkwNzg2Yzg2ODM2OTUxZmYzNWU5YjJkMGY4ZDMxMDY3ZDRmNGM4NzQzZGIyYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0Nzc5NmQzMTczMmZiY2U4OTk4YTJmN2U3YjFiYjk3NTVjMjNlNTg1MDMyMGI5MDkzN2Q4MmMzZmQwZTYyYTAifQ"
+          "version": "repo-lines-v1:sha256:70f3d757295177aa3af1b1c7e1a3db426462f7fc8e70a73b98be234db6a0f5b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxY2ZmNGFkMzNiYTkxYjE0OGUxYjFiODI5MGI4ZmZmMjdiMjAzZmFiZmVlNTg3MDI4MmRlMzY3MzgzYjFiZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxOTEzNzMyNTgyYzNlNjAzNTkwNzg2Yzg2ODM2OTUxZmYzNWU5YjJkMGY4ZDMxMDY3ZDRmNGM4NzQzZGIyYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0Nzc5NmQzMTczMmZiY2U4OTk4YTJmN2U3YjFiYjk3NTVjMjNlNTg1MDMyMGI5MDkzN2Q4MmMzZmQwZTYyYTAifQ"
         }
       ]
     },
@@ -129,10 +129,60 @@
           "version": "repo-lines-v1:sha256:9a3b16eb11db81a31a56d31589919073dff012e8825415d54565b6a919efb532:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzYjMxZmQ4ZTRkOWU1ZDRkZDcxYWUwYjVkZDlhNDI2ZmUwODFmZTk0MmE4YjhhN2VlOGFjODEwMzNkMGJhYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxNDU4ZDBiODY0ZGFiZGQ1ZWQzMjQxYjBlZGYwY2YwMWRjYTZhZWE0YWJjMGE1YzExMTMxOGYxZTkwNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjYjA4ZDhjYzg0MzAzNzIwYmMzYTU2ZGFjMWNjMjNiMDA0ZDllMmYwNTI2OWNiOGU1MWJiNmI1NTU1MmEyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzZjM4ZTM3YjY1OGJmMGZmOTAwYmYzYjliMWFmN2I2NjI4YmQxY2FjYzdjZDBhOTllNDQ3YjMyODA3Y2ZlMGUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_73427d4bef704ebe95d5e89fd23860aa",
+      "statement": "The build workflow uses a single `build` job on ubuntu-latest with an ordered step sequence: checkout (fetch-depth 0), classify local changes, setup QEMU, setup Buildx, login to GHCR, setup crane, determine optional registry targets, decide whether to build, metadata (conditional), build and push (conditional), login to Docker Hub (conditional), mirror image to Docker Hub (conditional), and write build summary (always).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L35-L418",
+          "version": "repo-lines-v1:sha256:9f33f897e17aeeeb39eff6f6899ef3a79581a057558b6b42d3124bf77e1935b0:eyJzZWxlY3RlZExpbmVDb3VudCI6Mzg0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1NzJkMzFmMmE3MTdlOTk2YWE3ZWVjMDNmMDc4NDU1ZjI5OGJkMGE1MTI2Y2E2YmY3NjU0ODA1NWQxODM4MjNjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YTdkYTNhMmZkNTUwZGFkZTU3ZGU3ZTUyNjVmMWVmY2FiYWVlZjJiOWUzMGFjMTFiNDVmN2Y2NGY3OTVhMmE4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_278db3291a754c579b19672f45f7bb5a",
+      "statement": "The build workflow's `decide` step resolves the komodo-periphery base image digest, the matching periphery x.y.z tag, and the latest SOPS and age versions, then compares them against labels on the published image to determine `do_build`; a build is forced by `workflow_dispatch force=true`, PR/push with image input changes, or any detected upstream change.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/build.yml#L140-L330",
+          "version": "repo-lines-v1:sha256:ee716438b06ef548eaadaf539c63e8e48d01e84e06c3836d4be0f22bfef182f3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYmIzZGY4ZTdiYzdkMTVhZTVhYmFiNzZhZjI1ZjYwMzk5ODU2YzJjNDM3NTVkMWM3NTQ2M2Y1NjkyNzFkMjE2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MThhYzQxMzg4NGM1ZDQzY2Y0Mzk2NDRhNjY3YjUxYzVkNWEyYTg5NzM2MTU3ZmE1MThmZmJjZTY4OWMwM2NjIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZDU4YTRjZTZjODMwMTQzMGU5OGE3ZGI4MmM2ZWM0N2MxZWQ0YmViNGI2NDc2MGI3MzU4NmQxMjJhNjI1ZDliIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1ZDkwZGQ3YWUxZmUxNjFjMzIyMzY3MDBmNDU0NGNiMzQ2ZjVmNzk0NTNlZTAwNzMwMjJhNGFiZjZlYWUxYTQxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_6eb63ac6088e4485beabe68cfa8b8331",
+      "statement": "The OpenWiki update workflow gates its weekly Friday schedule on ISO week parity: it runs only on even ISO weeks, skips on odd weeks, and always runs on manual `workflow_dispatch`.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yaml#L1-L20",
+          "version": "repo-lines-v1:sha256:300efdafd8b1d3831178a2c8a09995a0a80aea9c987e62c3f105dae27484eaa4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZTM2OWY5OTk4ZTcxMGI4Zjc1OTY4NGE2NmQ3MjRkOTZkMmUyOWQ5YzlkZDYzZjRmYTk5OGZiODk2ZGY1NDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0OGE0M2FhNmZjYjk0OWY2MzJlZmI0MzNlOTJiNjU5NDdhY2RmNDgyZjQ0ODNiMzQ2YWUyYTc0ZjY5OThiODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a4b9afdc9e474717b32c4053dfb302e6",
+      "statement": "The OpenWiki update workflow fetches sanity_ok models from the openrouter-model-list as fallback candidates and iterates through them running `openwiki code --update --print`, falling through to the next model on failure and exiting non-zero only if all candidates fail.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yaml#L35-L75",
+          "version": "repo-lines-v1:sha256:64209d494373b4d697c69b39e396cfc6d14895e82fba80f593c23c3c62ede404:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViNWFkMDI2YjIwMTBlNzc1N2I1ODg0MDA2NzkyY2M0MzlkOTk0OTEyOTExYWI2MGE3N2UxYjc5ZmUxYzg5MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2NDc1N2Y4OThiMGFjMDUyNDgwMjNiNzNhNzAwMjAzMTRjZTQxZDhmZmI2ODQxZGI3NWRkM2E5NTdjNWU2ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOWI0ZTQ1NjcwMWZmMDM5YmU1ODMxYWNhMzJlODY5MmZiZDQ4ODdlNThhYmJhZjliYWFhMGUyODExYTgyNDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ae0560614a2547aa8b6f3432a534a871",
+      "statement": "The Docker Hub description sync workflow triggers on pushes to main touching README.md, README.dockerhub.md, or the workflow file itself, checks for DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets, skips the sync entirely when credentials are absent, and otherwise updates the Docker Hub repository description from README.dockerhub.md.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/sync_dockerhub_description.yml#L1-L61",
+          "version": "repo-lines-v1:sha256:d9273604f8ca548cd54a7498ef8c43f0a44bf4eab677ad9ea74afef8b3d2d33a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2YTA0OWQ5ZTljOTczOTI5ODY5ZWY1MjdmNDY1YmEyNTNjZWMxMzQ5MTU4NmFhMDM5Y2Y1YmEyYzc1YTBmZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.5.2",
-    "at": "2026-09-18T09:31:26.072Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-11T21:49:24.795Z"
   }
 }
