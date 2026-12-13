@@ -1,7 +1,11 @@
 ---
-type: "Reference"
-title: "Workflows Reference"
-openwiki_generated: true
+type: Reference
+title: Workflows Reference
+description: Documents the three GitHub Actions workflows (build, OpenWiki update, Docker Hub description sync), their triggers, permissions, jobs, key operational behaviors, and secret requirements.
+tags: ["github-actions", "workflows", "ci-cd", "docker", "openwiki"]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
@@ -9,9 +13,8 @@ sources:
     resource: repo://.github/workflows/openwiki-update.yaml
   - id: openwiki-source-ef9220e7890ed77ce753b739
     resource: repo://.github/workflows/sync_dockerhub_description.yml
-generated: { by: "openwiki/0.6.1", at: "2026-10-02T10:58:29.290Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 ---
-
 
 # Workflows Reference
 
@@ -24,6 +27,8 @@ This page documents the three GitHub Actions workflows in this repository, their
 | **Build** | `.github/workflows/build.yml` | Build, version selection, upstream change detection, multi-registry publish | Push to main (Dockerfile/paths), PR to main (same paths), Daily 03:00 UTC schedule, Manual dispatch | Multi-arch Docker image (linux/amd64, linux/arm64) to GHCR + Docker Hub mirror |
 | **OpenWiki Update** | `.github/workflows/openwiki-update.yaml` | Automated documentation refresh via OpenWiki | Weekly schedule (Friday 05:00 UTC, even ISO weeks only), Manual dispatch | PR with updated OpenWiki pages |
 | **Docker Hub Description Sync** | `.github/workflows/sync_dockerhub_description.yml` | Sync README.dockerhub.md to Docker Hub repository description | Push to main (README.md, README.dockerhub.md, workflow file), Manual dispatch | Updated Docker Hub repository description |
+
+Related references: [build system overview](../architecture/build-system.md), [quickstart](../quickstart.md), [image metadata](../reference/image-metadata.md).
 
 ---
 
@@ -63,15 +68,15 @@ permissions:
 2. **Classify Local Changes** — Determines if image-relevant files changed (`image_inputs_changed`, `workflow_changed` outputs)
 3. **Setup QEMU** — `docker/setup-qemu-action@v4` for multi-arch emulation
 4. **Setup Buildx** — `docker/setup-buildx-action@v4` for BuildKit
-4. **Login to GHCR** — `docker/login-action@v4` (skipped for external PR forks)
-5. **Setup crane** — `imjasonh/setup-crane@v0.7` for registry API operations
-6. **Determine Optional Registry Targets** — Computes GHCR image name; detects Docker Hub credentials (`dockerhub_enabled`, `dockerhub_image` outputs)
-7. **Decide Whether to Build** — Core logic: resolves base image digest, periphery tag, SOPS/age versions; compares against published image labels; determines `do_build` and `reasons_md`
-8. **Metadata** (conditional: `do_build == true`) — `docker/metadata-action@v6` generates tags (major, minor, patch) and labels
-9. **Build and Push** (conditional) — `docker/build-push-action@v7` multi-arch build with build args and cache; pushes only on non-PR events
-10. **Login to Docker Hub** (conditional) — If Docker Hub secrets configured
-11. **Mirror Image to Docker Hub** (conditional) — Uses `crane copy` to mirror three tags from GHCR to Docker Hub
-12. **Write Build Summary** (always) — Job summary with publish reason, image refs, mirror status
+5. **Login to GHCR** — `docker/login-action@v4` (skipped for external PR forks)
+6. **Setup crane** — `imjasonh/setup-crane@v0.7` for registry API operations
+7. **Determine Optional Registry Targets** — Computes GHCR image name; detects Docker Hub credentials (`dockerhub_enabled`, `dockerhub_image` outputs)
+8. **Decide Whether to Build** — Core logic: resolves base image digest, periphery tag, SOPS/age versions; compares against published image labels; determines `do_build` and `reasons_md`
+9. **Metadata** (conditional: `do_build == true`) — `docker/metadata-action@v6` generates tags (major, minor, patch) and labels
+10. **Build and Push** (conditional) — `docker/build-push-action@v7` multi-arch build with build args and cache; pushes only on non-PR events
+11. **Login to Docker Hub** (conditional) — If Docker Hub secrets configured
+12. **Mirror Image to Docker Hub** (conditional) — Uses `crane copy` to mirror three tags from GHCR to Docker Hub
+13. **Write Build Summary** (always) — Job summary with publish reason, image refs, mirror status
 
 ### Version Selection & Change Detection (Decide Step)
 
@@ -98,26 +103,7 @@ Three tags derived from resolved Komodo Periphery version (`x.y.z`):
 | Registry | Condition | Method |
 |----------|-----------|--------|
 | GHCR (canonical) | Always on non-PR builds | `docker/build-push-action` push |
-| Docker Hub (mirror) | `DOCKERHUB_USERNAME` + `DOCKERHUB_TOKEN` secrets set | `crane copy` from GHCR |
-
-### Build Args Passed to Dockerfile
-
-```
-BASE_DIGEST=<base image digest>
-BASE_VERSION=<periphery x.y.z tag>
-SOPS_VERSION=<sops version>
-AGE_VERSION=<age version>
-```
-
-### OCI Labels Applied
-
-- `org.opencontainers.image.version` — periphery tag
-- `org.opencontainers.image.base.name` — `ghcr.io/moghtech/komodo-periphery:2`
-- `org.opencontainers.image.base.tag` — periphery tag
-- `org.opencontainers.image.base.digest` — base image digest
-- `org.opencontainers.image.base.version` — periphery tag
-- `org.opencontainers.image.sops.version` — SOPS version
-- `org.opencontainers.image.age.version` — age version
+| Docker Hub mirror | Non-PR build + Docker Hub secrets configured | `crane copy` of major/minor/patch tags |
 
 ---
 
@@ -133,70 +119,49 @@ permissions:
   pull-requests: write
 ```
 
-- `contents: write` — push changes to `openwiki/update` branch
-- `pull-requests: write` — create PR via `peter-evans/create-pull-request`
+- `contents: write` — commit changes to the repository
+- `pull-requests: write` — create pull requests
 
 ### Triggers
 
 | Trigger | Condition | Behavior |
 |---------|-----------|----------|
-| `schedule` | Friday 05:00 UTC (`0 5 * * 5`) | **Gated** by ISO week parity (runs only on even weeks) |
-| `workflow_dispatch` | Manual trigger | Always runs (bypasses parity gate) |
-
-### ISO Week Parity Gate
-
-GitHub cron cannot express "every other week." The workflow runs weekly but a **gate job** checks ISO week parity:
-
-```bash
-week=$(( 10#$(date -u +%V) % 2 ))
-if [ "$week" -eq 0 ]; then
-  echo "run=true"  # even ISO week → proceed
-else
-  echo "run=false" # odd ISO week → skip
-fi
-```
-
-- **Even ISO week** (week % 2 == 0) → `update` job runs
-- **Odd ISO week** → `update` job skipped with message
-- **Manual dispatch** → always runs (`run=true` unconditionally)
+| `schedule` | Friday 05:00 UTC (`0 5 * * 5`) | Runs only on even ISO weeks (parity gate) |
+| `workflow_dispatch` | None | Manual dispatch always runs |
 
 ### Jobs
 
-#### `gate` (runs on `ubuntu-latest`)
-- Outputs `run: "true"` or `"false"` based on parity check
+#### `gate` — ISO week parity gate
 
-#### `update` (needs: `gate`, runs if `gate.outputs.run == 'true'`)
-**Steps:**
+GitHub cron cannot express "every other week," so the weekly schedule is gated here on ISO week parity:
 
-1. **Checkout** — `actions/checkout@v7` with `persist-credentials: true`
-2. **Setup Node.js** — `actions/setup-node@v7` with Node 24
+- **Even ISO week** (`date +%V % 2 == 0`): `run=true`, proceeds to the `update` job
+- **Odd ISO week**: `run=false`, skips the run with message "Odd ISO week; skipping this run."
+- **Manual dispatch** (`workflow_dispatch`): always sets `run=true`, bypassing parity
+
+#### `update` — OpenWiki documentation refresh
+
+Runs on `ubuntu-latest`, needs `gate` with `run == 'true'`. Steps:
+
+1. **Check out repository** — `actions/checkout@v7` with `persist-credentials: true`
+2. **Set up Node.js** — `actions/setup-node@v7`, node-version `26`
 3. **Install OpenWiki** — `npm install --global openwiki`
-4. **Pick Candidate Models** — Fetches `models-openwiki.json` from `smoochy/openrouter-model-list`, extracts all models with `sanity_ok: true` as fallback candidates
-5. **Run OpenWiki** — Iterates candidate models; first successful `openwiki code --update --print` wins; tolerates empty responses (free tier load) by retrying next candidate
-6. **Create OpenWiki Update PR** — `peter-evans/create-pull-request@v8` targeting `openwiki/update` branch
-
-### OpenWiki Execution Environment
-
-```env
-OPENWIKI_TELEMETRY_DISABLED: "1"
-OPENWIKI_PROVIDER: openrouter
-OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-OPENWIKI_PROVIDER_RETRY_ATTEMPTS: "10"     # Handle 429 rate limits
-LANGSMITH_ENDPOINT: https://eu.api.smith.langchain.com
-LANGSMITH_API_KEY: ${{ secrets.LANGSMITH_API_KEY }}
-LANGCHAIN_PROJECT: openwiki
-LANGCHAIN_TRACING_V2: "true"
-```
-
-### Model Fallback Logic
-
-- Fetches score-sorted models from `openrouter-model-list`
-- Keeps **all** `sanity_ok` models as candidates (not just top-1) because `sanity_ok` only proves a smoke call succeeded
-- Iterates until one succeeds or all exhausted
+4. **Pick candidate models from openrouter-model-list** — Fetches `models-openwiki.json` from `smoochy/openrouter-model-list`, keeps every `sanity_ok` model as a fallback candidate, exports them as `OPENWIKI_MODEL_IDS`
+5. **Run OpenWiki** — Iterates through candidate models; on each, runs `openwiki code --update --print`. Falls through to the next candidate on failure (free models may return empty responses under load). Exits 1 only if all candidates fail.
+   - `OPENWIKI_TELEMETRY_DISABLED=1`
+   - `OPENWIKI_PROVIDER=openrouter`, `OPENROUTER_API_KEY` from secret
+   - `OPENWIKI_PROVIDER_RETRY_ATTEMPTS=10` (retry through 429s)
+   - `LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com` (EU region endpoint to avoid 403 retries on US ingest API)
+   - `LANGSMITH_API_KEY`, `LANGCHAIN_PROJECT=openwiki`, `LANGCHAIN_TRACING_V2=true` from secrets/vars
+6. **Create OpenWiki update pull request** — `peter-evains/create-pull-request@v8`
+   - Branch: `openwiki/update`
+   - Commit message: `docs: update OpenWiki`
+   - Title: `docs: update OpenWiki`
+   - Adds paths: `openwiki`, `CLAUDE.md`
 
 ---
 
-## Sync Docker Hub Description Workflow (`.github/workflows/sync_dockerhub_description.yml`)
+## Docker Hub Description Sync Workflow (`.github/workflows/sync_dockerhub_description.yml`)
 
 **Workflow name:** `Sync Docker Hub description`
 
@@ -207,87 +172,30 @@ permissions:
   contents: read
 ```
 
-Minimal read-only access; Docker Hub auth via secrets.
+- `contents: read` — checkout repository
 
 ### Triggers
 
-| Trigger | Paths | Behavior |
-|---------|-------|----------|
-| `push` to `main` | `README.md`, `README.dockerhub.md`, `.github/workflows/sync_dockerhub_description.yml` | Sync description |
-| `workflow_dispatch` | — | Manual sync |
+| Trigger | Condition | Behavior |
+|---------|-----------|----------|
+| `push` to `main` | Paths: `README.md`, `README.dockerhub.md`, `.github/workflows/sync_dockerhub_description.yml` | Sync description if secrets configured |
+| `workflow_dispatch` | None | Manual sync |
 
 ### Jobs
 
-#### `sync` (runs on `ubuntu-latest`)
-
-**Steps:**
+#### `sync` (single job, runs on `ubuntu-latest`)
 
 1. **Checkout** — `actions/checkout@v7`
-2. **Check Docker Hub Secrets** — Verifies `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets exist; computes repository name (`DOCKERHUB_REPOSITORY` var or `${USERNAME}/${REPO_NAME}`)
-3. **Update Docker Hub Description** (conditional: secrets present) — Uses `peter-evans/dockerhub-description@v5`:
-   - `username`: `${{ secrets.DOCKERHUB_USERNAME }}`
-   - `password`: `${{ secrets.DOCKERHUB_TOKEN }}`
-   - `repository`: computed from step 2
-   - `short-description`: "Komodo Periphery image with SOPS and age, rebuilt on upstream changes"
-   - `readme-filepath`: `./README.dockerhub.md`
-   - `enable-url-completion`: `true`
-4. **Write Summary** (always) — Job summary indicating success or skip reason
-
-### Required Secrets
-
-| Secret | Purpose |
-|--------|---------|
-| `DOCKERHUB_USERNAME` | Docker Hub username |
-| `DOCKERHUB_TOKEN` | Docker Hub access token (not password) |
-
-### Optional Variable
-
-| Variable | Purpose | Default |
-|----------|---------|---------|
-| `DOCKERHUB_REPOSITORY` | Override repository (e.g., `org/repo`) | `${DOCKERHUB_USERNAME}/${REPOSITORY_NAME}` |
-
-### Behavior When Secrets Missing
-
-- Step 2 outputs `enabled=false`
-- Description update step skipped
-- Summary notes: "Set `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets to enable it"
+2. **Check Docker Hub secrets** — Evaluates `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets plus optional `DOCKERHUB_REPOSITORY` variable; outputs `enabled=true/false` and resolved `repository`
+3. **Update Docker Hub description** (conditional: `enabled == true`) — `peter-evains/dockerhub-description@v5` using `README.dockerhub.md` as the readme source, with short description and URL completion enabled
+4. **Write summary** (always) — Reports sync completion or skip reason (missing secrets)
 
 ---
 
-## Operational Notes
+## Secret Requirements Summary
 
-### Build Workflow — Daily Schedule vs. Manual Trigger
-
-- **Daily 03:00 UTC**: Checks upstream (base image, SOPS, age). Only builds if something changed.
-- **Manual `force=true`**: Bypasses change detection, rebuilds with current upstream versions.
-
-### OpenWiki Update — Why Biweekly?
-
-- Reduces API usage and PR noise
-- ISO week parity provides deterministic every-other-week cadence without complex cron
-- Manual dispatch available for immediate updates
-
-### Docker Hub Description — Separate from Build
-
-- Syncs `README.dockerhub.md` (not `README.md`) for Docker Hub-specific formatting
-- Runs independently of image builds
-- Only updates description, not image tags
-
-### Secret Requirements Summary
-
-| Workflow | Required Secrets |
-|----------|------------------|
-| `build.yml` | `GITHUB_TOKEN` (implicit), `DOCKERHUB_USERNAME` + `DOCKERHUB_TOKEN` (optional, for Docker Hub mirror) |
-| `openwiki-update.yaml` | `OPENROUTER_API_KEY`, `LANGSMITH_API_KEY` |
-| `sync_dockerhub_description.yml` | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` |
-
----
-
-## Related Documentation
-
-<!-- openwiki: broken internal link [/openwiki/architecture/build-system.md] link "/openwiki/architecture/build-system.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Build System Architecture](/openwiki/architecture/build-system.md) — Deep dive on build workflow internals
-<!-- openwiki: broken internal link [/openwiki/quickstart.md] link "/openwiki/quickstart.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Quickstart](/openwiki/quickstart.md) — Repository overview and navigation
-<!-- openwiki: broken internal link [/openwiki/reference/image-metadata.md] link "/openwiki/reference/image-metadata.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-- [Image Metadata Reference](/openwiki/reference/image-metadata.md) — OCI labels and tag scheme
+| Workflow | Required Secrets / Vars | Purpose |
+|----------|------------------------|---------|
+| **Build** | `GITHUB_TOKEN` (implicit), `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (optional), `DOCKERHUB_REPOSITORY` (optional var) | GHCR login via `GITHUB_TOKEN`; Docker Hub mirror only when username+token present |
+| **OpenWiki Update** | `OPENROUTER_API_KEY`, `LANGSMITH_API_KEY` | OpenRouter model access and LangSmith EU tracing |
+| **Docker Hub Description Sync** | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (optional); `DOCKERHUB_REPOSITORY` (optional var) | Authenticate to Docker Hub to update repository description; sync skipped entirely when credentials absent |

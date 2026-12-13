@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5eaf4ef593413c6970ac9941ad1d83290287b922fe72494b4b7400fa3a634054",
+  "pageVersion": "sha256:4b6d0bd0bcdab8b3e877d3e57345dc15887ec2145e362f4581d7948a7c8a83c9",
   "claims": [
     {
       "id": "claim_f167f525aa0c4069bec9b12767a09ee7",
@@ -11,10 +11,80 @@
           "version": "repo-lines-v1:sha256:032b78181b9dc455f1317508178002efcacf6a063200c568534840b563928449:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NTRhOWE1OTllOTNiZmNmNjNhMTZjZmIwNTZiNzM0OWEzYmRiYzRlMGQ4MWUyZjZhYTBkMmVkMjVlZDMzMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ZTc2MDQyNmE4ZTNhODYwZGQxNTBlNmMxMTc4YmFhNmJmMTgyNGM1N2ZlODI3M2IwMmI0YTVjZTQ1M2FhNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkOTc0NjdkNzFlZjE5NzA4YmM0ZmNmNWU3NzU0NGI1MDM0Mzc1MjNjYWRlNjcyZmU2MThiYTAwYWRlMzcyNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMmYwYjBiODkyZmZiMGQwOTM4MGNkMzEyNWQ4ZDY2ZWYyMWY0ZmRjYjc2MTQ5MGE0NDgyM2FmOTIyNzc4ZTcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e290655dc5544697bd5ce8bce7766e15",
+      "statement": "The Dockerfile base image is ghcr.io/moghtech/komodo-periphery:2, declared on line 2 as the single FROM instruction in a single-stage build.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L2-L2",
+          "version": "repo-lines-v1:sha256:911a1a9ac68e4434dc18ec42b12e6ec9b855fbbb6f2f3cc4eb1f1a008f531dba:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTExYTFhOWFjNjhlNDQzNGRjMThlYzQyYjEyZTZlYzliODU1ZmJiYjZmMmYzY2M0ZWIxZjFhMDA4ZjUzMWRiYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTExYTFhOWFjNjhlNDQzNGRjMThlYzQyYjEyZTZlYzliODU1ZmJiYjZmMmYzY2M0ZWIxZjFhMDA4ZjUzMWRiYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjEsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ViNDhiZDc1OGEwNGIyNTgwYzYwMjFhODZkZmJjZTIxMWYwMTVhMWRkNWNjNGYzOWMxM2I2ZWNmZTE1NzI5MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQ5NzQ2N2Q3MWVmMTk3MDhiYzRmY2Y1ZTc3NTQ0YjUwMzQzNzUyM2NhZGU2NzJmZTYxOGJhMDBhZGUzNzI2MiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_95327a5bd11145f9a352aebe799211e3",
+      "statement": "USER root on line 4 elevates privileges for package installation and binary placement in /usr/local/bin, since the base image may run as non-root.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L4-L4",
+          "version": "repo-lines-v1:sha256:42c01f88bc84452ef2aaa2f1f465fcec118e5d8db1106f17fd7e8babc90df1ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJjMDFmODhiYzg0NDUyZWYyYWFhMmYxZjQ2NWZjZWMxMThlNWQ4ZGIxMTA2ZjE3ZmQ3ZThiYWJjOTBkZjFhYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJjMDFmODhiYzg0NDUyZWYyYWFhMmYxZjQ2NWZjZWMxMThlNWQ4ZGIxMTA2ZjE3ZmQ3ZThiYWJjOTBkZjFhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWY5NTdkNDBhY2ZmNmE5NTgwNzQzMWMwZTE2YzJmODRkNzQxYzgxYTIyYWM2NmI3MDgyOTg3YzRkYzRmYzI1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzBjN2FlMTE4Nzc4NjVhM2VlYmIwYzgwMTBiMmVhMTJlNDU5MTRiYWE1OGQ2ZjQ0MTg1YjZlNjYxZDA0NWZiZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_84e3d32a692e4f4bb4999b67b6b2d197",
+      "statement": "Five build arguments are declared on lines 17-21: TARGETARCH, SOPS_VERSION, AGE_VERSION, BASE_DIGEST (default empty), and BASE_VERSION (default empty), all populated by the build workflow.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L17-L21",
+          "version": "repo-lines-v1:sha256:39604e4c8ece7839d37de0582d8032f8a6cc459373452aa567bb7a15cb1de5d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JmM2UzMmY0MThiMzVhOTQzOTg4ZDBkYTM3MGUzMTExNTcwNTVhMDFiMTUxMjU0OTA4ZmY3NmYzOTQzNjcwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTViZTliMGQyMmY5ZGQzYWRhNTNmMGFhZTEwNzg5MWM4NTUxZmMzZmMxOWJlZmY3NjA1ZDc2MGQyNDlkNjE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNhMDNlZWVlMzAxODhhOTEyY2E4ZWY0YmExZmM2Mjc4ZTUyYzhmZDM3NjQxMTJiYzU1NDYyZWU5MmNiY2Y3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzRlNjBhMjI1ZGFkODQ5NDJkNGM5YjVmZTNjYzJjYWYwZDllMzI0MDQ2MjMzNWRmYWZiYWM3YWY3ZmE3ZDVhOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_203c154eba414dbfa0c6717ebd00632c",
+      "statement": "The architecture case statement on lines 26-29 maps amd64 to sops/age amd64 and arm64 to sops/age arm64; any unsupported TARGETARCH prints an error and exits with code 1.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L26-L29",
+          "version": "repo-lines-v1:sha256:3bb6f31b1bdc2a8708ce16736307c7ae95792b458e2e2eba0c3a8260d4955692:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjVkZWQ5NDBmMjg2Yzg4ZjhhYzViMmE4ZWEzYjc3MDBmNWFkZTdkYzczNDMxZmViZjA1ZGM3MGIyMDBhZGFiMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg5YzcwNzFjYzdhNzRmNWU5NGZiY2FhZmY0ZGY0Y2UxMTZjOTk2ODMxMjkwNTg4YzQyNmM0Nzc5YjQ1ZGUwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTdiNjBmOTAzYzg1NzZmMTRkNDJkZDk3ZDgxOGRmMjNkMzA0NWJhMWI0ZmUwYWZmNTc0YmMzNTg2MzRlNTI1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWFlMmZkMWVjNDMyYjJlNzIzY2M1YmMwY2RlMzc4ZGFkMTYyNmYwODg3NWY2NWVhZjlmNDUzMzM4M2Y5ZTMwMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ac85196774f4a4b88c55d30aa73a9be",
+      "statement": "SOPS is downloaded as a single pre-built binary directly to /usr/local/bin/sops and made executable; age is downloaded as a tar.gz, extracted, and both age and age-keygen are moved to /usr/local/bin/ with temp files cleaned up.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L31-L40",
+          "version": "repo-lines-v1:sha256:1c1fa68d1734b5799dd36674efac35255c984ed6c1ccb492eb7eb8a4da44727b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNjA2M2I3OGQ5YzdlNzFhMzliMWFjNzBjZTlmOTY0OWEyZjU0M2FlMmVkNTc1YjQ5MzdkNWFjMjVlNGQ3MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NDEzMjIzZDY2NjllMmM5NTZjZjBkMDAxMzEyNDczZDI5YzE3ZGMyMzk3OTQwYTBiOWRhYWI3MjAwYzI5OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZWY0ZDU4ODYzNTkxZDlkZTMzZmVhMmIxMzczNWFiZjg3YmQzY2Y4Nzc4NTFjZDNiZDc5MWE0Y2JiYjAxM2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1Y2E0MDM1NjkzOTFlNzlkOTIwZjBjM2UzMTRhMWE4Y2MzZmVlMDMxNjJlOGVmMjQ4ZGYyZTUwYzU1MDkzODgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1f4a24a10f3a4bccb1afc6910cefb625",
+      "statement": "Runtime verification on lines 42-43 runs sops --version --check-for-updates and age --version to confirm both binaries are functional; any failure aborts the build due to set -eux.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L42-L43",
+          "version": "repo-lines-v1:sha256:ebc741b73ca56af4f7e31422890c9b4598f8c0e07f4ddb22141be5aaf17e00eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODQxYmFjM2M1OGFmOTQ2MTY0YWQ0MDc3ZjI3ZGNhMWQxYzQ0MGExODEzN2E3MjlkZjc0ZmFmYzAxY2ZiY2ExNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA3Y2YzOGIyZTM1MWIyYzM1ZDQyNzk3ZWUyMzBhMjcwNDhhMTYwOTk2ZjU1Y2JjMjI1OGQ4MDMzOTg4NWJmNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVhMmMzZjI5NjdhNjQ0ZTI2Nzc1MjViYTg1NDhjMDgwNjUyNTJmNzc4NDgxZTBhMDJmMjUxOTk3NWQ4ZDcxNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzgzYmZmOGQyOTVmNzNmYjZkMjFhM2E1MjUwYmYxZDc4ZmE2YTZjN2ZmODMwYTNkODgxNDQ5NjkxYWIxMWYzYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_12ec6c0190b74e3eb9f6a6f9b2ce5751",
+      "statement": "OCI labels on lines 45-49 record base.name (hardcoded), base.version, base.digest, sops.version, and age.version, all sourced from build arguments passed by the workflow.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L45-L49",
+          "version": "repo-lines-v1:sha256:7904edad152a8825774e3316effc21946e2994eebfe0f87d15e94ee6eb657345:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDU0NmI0NWUwMzY3NmY5YmFmNTdlMGVjYmZiOTRkZjM0OTEyMWEzNDM2N2Y3ODViM2NhYWQ5YmNlMWU5ZDE2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmMzgzYTc2YzdmZTgwZGJhOTI3MWNiYzg2Y2Y1YWU5OWRkZDRmZjBkMTljNDFhOWI5NWFhMmRjMmM1YmJlNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWJiYzdiMGY3NzY3Y2NmMzBjODY3M2I1MjU5M2ZjNDVlOGUyYmUwMjIyNWYwOWMzNTg4ZDljMTQyODM3MWZmNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.7.2",
-    "at": "2026-10-30T11:15:48.645Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-11T21:49:24.795Z"
   }
 }

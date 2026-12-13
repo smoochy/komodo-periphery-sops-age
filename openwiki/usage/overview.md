@@ -7,7 +7,10 @@ tags: [usage, docker, sops, age, examples]
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "openwiki/0.5.0", at: "2026-09-04T09:25:18.613Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 ---
 
 # Usage Overview
@@ -209,11 +212,7 @@ docker buildx build \
 
 ## Relationships
 
-<!-- openwiki: broken internal link [architecture/overview.md] file "architecture/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Image source** → [Architecture Overview](architecture/overview.md)
-<!-- openwiki: broken internal link [reference/image-metadata.md] file "reference/image-metadata.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Tag/label details** → [Image Metadata](reference/image-metadata.md)
-<!-- openwiki: broken internal link [architecture/build-system.md] file "architecture/build-system.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Build process** → [Build System](architecture/build-system.md)
-<!-- openwiki: broken internal link [operations/overview.md] file "operations/overview.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **Operations/debugging** → [Operations](operations/overview.md)
+- **Image source** → [Architecture Overview](../architecture/overview.md)
+- **Tag/label details** → [Image Metadata](../reference/image-metadata.md)
+- **Build process** → [Build System](../architecture/build-system.md)
+- **Operations/debugging** → [Operations](../operations/index.md)

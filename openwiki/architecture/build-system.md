@@ -4,12 +4,12 @@ title: Build System
 description: GitHub Actions workflow for building, version selection, upstream change detection, and multi-registry publishing of komodo-periphery-sops-age.
 tags: [architecture, github-actions, build, ci-cd, docker]
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-30T11:15:48.645Z
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
 sources:
   - id: openwiki-source-7a80b79a6fb3618cbfab08a2
     resource: repo://.github/workflows/build.yml
-generated: { by: "openwiki/0.7.2", at: "2026-10-16T09:35:55.432Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 ---
 
 # Build System
@@ -22,7 +22,8 @@ This page documents the GitHub Actions workflow (`.github/workflows/build.yml`) 
 sequenceDiagram
     participant Trigger as Trigger (push/schedule/dispatch)
     participant Classify as Classify Local Changes
-    participant Setup as Setup (QEMU, Buildx, GHCR login)
+    participant Setup as Setup (QEMU, Buildx, Crane, GHCR login)
+    participant Registries as Determine Registry Targets
     participant Decide as Decide Build (version selection, change detection)
     participant Meta as Metadata (docker/metadata-action)
     participant Build as Build & Push (docker/build-push-action)
@@ -30,7 +31,8 @@ sequenceDiagram
     participant Summary as Job Summary
     Trigger->>Classify: Determine if image inputs/workflow changed
     Classify->>Setup: Continue
-    Setup->>Decide: Fetch versions, detect changes
+    Setup->>Registries: Resolve GHCR/DockerHub targets
+    Registries->>Decide: Fetch versions, detect changes
     Decide->>Meta: Generate tags/labels (if building)
     Meta->>Build: Multi-arch build with build args
     Build->>Mirror: Copy tags to Docker Hub (if enabled)
@@ -70,9 +72,31 @@ This classification feeds into the forced-build logic for push and pull_request 
 | `pull_request` | `github.event.pull_request.base.sha` | `github.event.pull_request.head.sha` |
 | `push` | `github.event.before` | `github.sha` |
 
-Files are checked with `git diff --name-only`. The regex `^(Dockerfile[^/]*|\.dockerignore)$` catches `Dockerfile`, `Dockerfile.*`, and `.dockerignore`.
+Files are checked with `git diff --name-only`. The regex `^(Dockerfile[^/]*|\.dockerignore)$` catches `Dockerfile`, `Dockerfile.*`, and `.dockerignore`. Exact match is used for `.github/workflows/build.yml`.
 
-## Version Selection & Change Detection (lines 129–322)
+## Setup Steps (lines ~91–111)
+
+Before the decision logic, the workflow sets up the build environment:
+
+| Step | Action |
+|------|--------|
+| Set up QEMU | `docker/setup-qemu-action@v4` — enables multi-arch emulation |
+| Set up Buildx | `docker/setup-buildx-action@v4` — enables Buildx builder |
+| Login to GHCR | `docker/login-action@v4` — authenticates to `ghcr.io` using `GITHUB_TOKEN` (skipped for PRs from forks) |
+| Setup crane | `imjasonh/setup-crane@v0.7` — installs `crane` for registry operations |
+
+The GHCR login condition is: `github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`, meaning fork PRs cannot push to GHCR.
+
+## Determine Registry Targets (lines ~114–127)
+
+The `registries` step resolves the target images:
+
+- **GHCR image**: `ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}`
+- **Docker Hub**: Only enabled when both `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets are set. The repository defaults to `${DOCKERHUB_USERNAME}/${REPOSITORY_NAME}` but can be overridden via the `DOCKERHUB_REPOSITORY` variable.
+
+Outputs: `ghcr_image`, `dockerhub_enabled` (true/false), `dockerhub_image`.
+
+## Version Selection & Change Detection (lines 129–324)
 
 The `decide` step is the core logic. It performs the following sub-steps:
 
@@ -195,7 +219,7 @@ fi
 | `current_age_version` | Previously published age version | `summary` (debugging) |
 | `reasons_md` | Markdown block for job summary | `summary` |
 
-## Multi-Arch Build & Push (lines 337–362)
+## Multi-Arch Build & Push (line ~337)
 
 Executed only when `do_build == 'true'`. Uses `docker/build-push-action@v7`:
 
@@ -208,16 +232,31 @@ Executed only when `do_build == 'true'`. Uses `docker/build-push-action@v7`:
 | Tags | From `metadata-action`: major, minor, patch |
 | Labels | OCI labels + base digest, SOPS version, age version |
 | Build Args | `BASE_DIGEST`, `BASE_VERSION`, `SOPS_VERSION`, `AGE_VERSION` |
-| Cache | GitHub Actions cache (`type=gha`) |
+| Cache | GitHub Actions cache (`type=gha`, `mode=max`) |
 
 **Build Args → Dockerfile:** These are passed to the Dockerfile as `ARG` and baked into OCI labels (see [Dockerfile Reference](dockerfile.md)).
 
-## Docker Hub Mirroring (lines 364–388)
+OCI labels applied to the built image:
+
+| Label | Value Source |
+|-------|-------------|
+| `org.opencontainers.image.version` | `periphery_tag` |
+| `org.opencontainers.image.base.name` | `ghcr.io/moghtech/komodo-periphery:2` |
+| `org.opencontainers.image.base.tag` | `periphery_tag` |
+| `org.opencontainers.image.base.digest` | `base_digest` |
+| `org.opencontainers.image.base.version` | `periphery_tag` |
+| `org.opencontainers.image.sops.version` | `sops_version` |
+| `org.opencontainers.image.age.version` | `age_version` |
+| `org.opencontainers.image.description` | static description string |
+
+## Docker Hub Mirroring (line ~363)
 
 Conditional mirroring to Docker Hub when:
 - `do_build == 'true'`
 - Not a pull request
 - `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets are set
+
+A separate `Login to Docker Hub` step (line ~358) authenticates via `docker/login-action@v4` before the mirror.
 
 Uses `crane copy` to copy all three tags (major, minor, patch) from GHCR to Docker Hub:
 
@@ -229,7 +268,7 @@ done
 
 The target repository defaults to `${DOCKERHUB_USERNAME}/${REPOSITORY_NAME}` but can be overridden via the `DOCKERHUB_REPOSITORY` variable.
 
-## Job Summary (lines 390–418)
+## Job Summary (line ~390)
 
 Always runs (`if: always()`). Writes a Markdown summary to `$GITHUB_STEP_SUMMARY` containing:
 

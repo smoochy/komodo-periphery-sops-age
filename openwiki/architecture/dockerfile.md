@@ -6,10 +6,10 @@ tags: [architecture, dockerfile, docker, sops, age]
 sources:
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
-generated: { by: "openwiki/0.5.2", at: "2026-09-18T09:31:26.072Z" }
 verified:
-  - by: openwiki/0.7.2
-    at: 2026-10-30T11:15:48.645Z
+  - by: openwiki/0.9.0
+    at: 2026-12-11T21:49:24.795Z
+generated: { by: "openwiki/0.9.0", at: "2026-12-11T21:49:24.795Z" }
 ---
 
 # Dockerfile Reference
@@ -78,9 +78,10 @@ LABEL org.opencontainers.image.age.version="${AGE_VERSION}"
 FROM ghcr.io/moghtech/komodo-periphery:2
 ```
 
-- Uses the **major channel 2** of Komodo Periphery
+- Uses the **major channel 2** of Komodo Periphery as the base image
 - The workflow resolves the exact `x.y.z` tag at build time
-- Base digest/version recorded in labels for traceability
+- Base digest and version are recorded in OCI labels for traceability
+- This is the only `FROM` instruction; the image is single-stage
 
 ### User Switch (line 4)
 
@@ -132,8 +133,9 @@ ARG BASE_VERSION=""
 
 - **`TARGETARCH`** is automatically set by Buildx for each platform (e.g., `amd64`, `arm64`). Defaults to `amd64` via `${TARGETARCH:-amd64}` for local single-arch builds.
 - **`BASE_DIGEST`** and **`BASE_VERSION`** default to empty strings; the build workflow populates them.
+- All five build args are supplied externally by the build workflow; the Dockerfile does not resolve versions itself.
 
-### Architecture Detection and Tool Installation (lines 23-43)
+### Architecture Detection (lines 23-29)
 
 ```dockerfile
 RUN set -eux; \
@@ -143,23 +145,7 @@ RUN set -eux; \
     arm64) sops_arch="arm64"; age_arch="arm64" ;; \
     *) echo "Unsupported TARGETARCH: $arch"; exit 1 ;; \
     esac; \
-    \
-    curl -fsSL -o /usr/local/bin/sops \
-    "https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.${sops_arch}"; \
-    chmod +x /usr/local/bin/sops; \
-    \
-    curl -fsSL -o /tmp/age.tar.gz \
-    "https://github.com/FiloSottile/age/releases/download/v${AGE_VERSION}/age-v${AGE_VERSION}-linux-${age_arch}.tar.gz"; \
-    tar -xzf /tmp/age.tar.gz -C /tmp; \
-    mv "/tmp/age/age" "/tmp/age/age-keygen" /usr/local/bin/; \
-    chmod +x /usr/local/bin/age /usr/local/bin/age-keygen; \
-    rm -rf /tmp/age /tmp/age.tar.gz; \
-    \
-    sops --version --check-for-updates; \
-    age --version
 ```
-
-#### Architecture Mapping Table
 
 | `TARGETARCH` | `sops_arch` | `age_arch` | SOPS Asset Pattern | age Asset Pattern |
 |--------------|-------------|------------|-------------------|-------------------|
@@ -168,9 +154,39 @@ RUN set -eux; \
 | (other) | — | — | **Fails build** | **Fails build** |
 
 - **Architecture mapping:** Converts `TARGETARCH` (e.g., `amd64`, `arm64`) to the asset naming used by SOPS and age. Both projects use identical naming for these two architectures.
-- **SOPS installation:** Downloads the pre-built binary for the detected architecture directly to `/usr/local/bin/sops`, makes it executable.
-- **age installation:** Downloads the tar.gz archive, extracts it to `/tmp`, moves both `age` and `age-keygen` binaries to `/usr/local/bin/`, then cleans up temporary files.
-- **Version check (verification step):** Runs `sops --version --check-for-updates` and `age --version` to confirm installation succeeded. The `--check-for-updates` flag on SOPS prints a non-fatal notice if a newer version exists; it does **not** fail the build. This step ensures the binaries are functional and reports their versions in build logs.
+- **Unsupported architectures:** Any value other than `amd64` or `arm64` prints an error and exits with code 1, failing the build.
+- This `case` statement runs within the same `RUN` block as the binary download and installation steps below.
+
+### Binary Download and Installation (lines 31-40)
+
+```dockerfile
+curl -fsSL -o /usr/local/bin/sops \
+"https://github.com/getsops/sops/releases/download/v${SOPS_VERSION}/sops-v${SOPS_VERSION}.linux.${sops_arch}"; \
+chmod +x /usr/local/bin/sops; \
+\
+curl -fsSL -o /tmp/age.tar.gz \
+"https://github.com/FiloSottile/age/releases/download/v${AGE_VERSION}/age-v${AGE_VERSION}-linux-${age_arch}.tar.gz"; \
+tar -xzf /tmp/age.tar.gz -C /tmp; \
+mv "/tmp/age/age" "/tmp/age/age-keygen" /usr/local/bin/; \
+chmod +x /usr/local/bin/age /usr/local/bin/age-keygen; \
+rm -rf /tmp/age /tmp/age.tar.gz;
+```
+
+- **SOPS installation:** Downloads the pre-built binary for the detected architecture directly to `/usr/local/bin/sops`, then makes it executable.
+- **age installation:** Downloads the tar.gz archive to `/tmp`, extracts it, moves both `age` and `age-keygen` binaries to `/usr/local/bin/`, makes them executable, then removes the temporary archive and extracted directory.
+- Both downloads use `curl -fsSL` (fail, silent, show error, follow redirects) for robust HTTP retrieval from GitHub releases.
+
+### Runtime Verification (lines 42-43)
+
+```dockerfile
+sops --version --check-for-updates; \
+age --version
+```
+
+- **Purpose:** Confirms both binaries are installed correctly and executable before the image layer is finalized.
+- **`sops --version --check-for-updates`:** Prints the SOPS version; the `--check-for-updates` flag emits a non-fatal notice if a newer release exists but does not fail the build.
+- **`age --version`:** Prints the age version to confirm the binary works.
+- Any failure here (e.g., missing binary, wrong architecture) causes the `RUN` step to fail due to `set -eux`, aborting the build.
 
 ### OCI Labels (lines 45-49)
 
@@ -182,9 +198,10 @@ LABEL org.opencontainers.image.sops.version="${SOPS_VERSION}"
 LABEL org.opencontainers.image.age.version="${AGE_VERSION}"
 ```
 
-- **`base.name`:** Notes the base image reference used (the major channel tag).
-- **`base.version`** and **`base.digest`:** Record the exact version and digest of the base image (set at build time from workflow outputs).
-- **`sops.version`** and **`age.version`:** Record the versions of the installed tools.
+- **`base.name`:** Notes the base image reference used (the major channel tag `ghcr.io/moghtech/komodo-periphery:2`).
+- **`base.version`** and **`base.digest`:** Record the exact version and digest of the base image, set at build time from workflow-provided build args.
+- **`sops.version`** and **`age.version`:** Record the versions of the installed tools, set from workflow-provided build args.
+- All label values come from build arguments passed by the workflow; no label is hardcoded except `base.name`.
 - These labels are consumed by the build workflow for change detection (comparing current published labels vs. newly resolved versions).
 
 ## Build Argument Flow
